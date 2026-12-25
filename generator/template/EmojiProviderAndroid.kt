@@ -21,7 +21,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Point
 import android.graphics.drawable.Drawable
-import android.util.LruCache
+import androidx.collection.LruCache
 import androidx.core.graphics.drawable.toDrawable
 import com.vanniktech.emoji.Emoji
 import com.vanniktech.emoji.EmojiAndroidProvider
