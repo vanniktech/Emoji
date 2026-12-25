@@ -45,6 +45,7 @@ kotlin {
     commonMain {
       dependencies {
         api(project(":emoji"))
+        implementation(libs.androidx.collection)
       }
     }
 
