@@ -25,7 +25,7 @@ object EmojiManager {
   private const val GUESSED_UNICODE_AMOUNT = 3000
   private const val GUESSED_TOTAL_PATTERN_LENGTH = GUESSED_UNICODE_AMOUNT * 4
 
-  private val emojiMap: MutableMap<String, Emoji> = LinkedHashMap(GUESSED_UNICODE_AMOUNT)
+  private var emojiMap: Map<String, Emoji> = emptyMap()
   private var emojiProvider: EmojiProvider? = null
   private var categories: Array<EmojiCategory>? = null
   internal var emojiPattern: Regex? = null
@@ -88,25 +88,23 @@ object EmojiManager {
    */
   @JvmStatic fun install(provider: EmojiProvider) {
     LOCK.use {
-      categories = provider.categories
-      emojiProvider = provider
-      emojiMap.clear()
+      val newCategories = provider.categories
+      val newEmojiMap = LinkedHashMap<String, Emoji>(GUESSED_UNICODE_AMOUNT)
       val unicodesForPattern: MutableList<String> = ArrayList(GUESSED_UNICODE_AMOUNT)
-      val categoriesSize = provider.categories.size
 
-      for (i in 0 until categoriesSize) {
-        val emojis = provider.categories[i].emojis
+      for (category in newCategories) {
+        val emojis = category.emojis
         val emojisSize = emojis.size
         for (j in 0 until emojisSize) {
           val emoji = emojis[j]
           val unicode = emoji.unicode
           val variants = emoji.variants
-          emojiMap[unicode] = emoji
+          newEmojiMap[unicode] = emoji
           unicodesForPattern.add(unicode)
           for (k in variants.indices) {
             val variant = variants[k]
             val variantUnicode = variant.unicode
-            emojiMap[variantUnicode] = variant
+            newEmojiMap[variantUnicode] = variant
             unicodesForPattern.add(variantUnicode)
           }
         }
@@ -122,6 +120,9 @@ object EmojiManager {
       }
       val regex = patternBuilder.deleteAt(patternBuilder.length - 1).toString()
       emojiPattern = Regex(regex, RegexOption.IGNORE_CASE)
+      emojiMap = newEmojiMap
+      emojiProvider = provider
+      categories = newCategories
     }
   }
 
@@ -135,7 +136,7 @@ object EmojiManager {
   @JvmStatic fun destroy() {
     LOCK.use {
       emojiProvider?.release()
-      emojiMap.clear()
+      emojiMap = emptyMap()
       emojiProvider = null
       categories = null
       emojiPattern = null
