@@ -41,6 +41,16 @@ class EmojiManagerTest {
     assertFailsWith<IllegalArgumentException>("Your EmojiProvider must at least have one category with at least one emoji.") {
       EmojiManager.install(EmptyCategories)
     }
+    assertFailsWith<IllegalStateException> { EmojiManager.verifyInstalled() }
+  }
+
+  @Test fun failedInstallKeepsPreviousProvider() {
+    EmojiManager.install(TestEmojiProvider)
+    assertFailsWith<IllegalArgumentException> { EmojiManager.install(EmptyEmojiProvider) }
+
+    assertEquals(expected = TestEmojiProvider, actual = EmojiManager.emojiProvider())
+    assertEquals(expected = emojiBalloon, actual = EmojiManager.findEmoji(emojiBalloon.unicode))
+    assertEquals(expected = 1, actual = emojiBalloon.unicode.emojiInformation().emojiCount)
   }
 
   @Test fun installEmptyCategory() {
